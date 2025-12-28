@@ -1,0 +1,154 @@
+# Test Makefile for ahCon
+# Supports testing with different driver combinations
+
+CC = gcc
+CFLAGS = -Wall -Wextra -std=c99 -O2 -g
+LDFLAGS = 
+
+# Default drivers for testing
+OUTPUT_DRIVER ?= ansi
+INPUT_DRIVER ?= ansi
+
+# Output driver settings
+ifeq ($(OUTPUT_DRIVER),ansi)
+    OUTPUT_SRC = src/output_ansi.c
+    OUTPUT_LIBS = 
+endif
+
+ifeq ($(OUTPUT_DRIVER),ncurses)
+    OUTPUT_SRC = src/output_ncurses.c
+    OUTPUT_LIBS = -lncurses
+endif
+
+ifeq ($(OUTPUT_DRIVER),memory)
+    OUTPUT_SRC = src/output_memory.c
+    OUTPUT_LIBS = 
+endif
+
+# Input driver settings
+ifeq ($(INPUT_DRIVER),ansi)
+    INPUT_SRC = src/input_ansi.c
+    INPUT_LIBS = 
+endif
+
+ifeq ($(INPUT_DRIVER),readline)
+    INPUT_SRC = src/input_readline.c
+    INPUT_LIBS = -lreadline
+endif
+
+ifeq ($(INPUT_DRIVER),serial)
+    INPUT_SRC = src/input_serial.c
+    INPUT_LIBS = 
+endif
+
+ifeq ($(INPUT_DRIVER),string)
+    INPUT_SRC = src/input_string.c
+    INPUT_LIBS = 
+endif
+
+# Library sources
+LIB_SOURCES = $(OUTPUT_SRC) $(INPUT_SRC) src/ahcon.c src/ahcon_mgmt.c
+LIB_OBJECTS = $(LIB_SOURCES:.c=.o)
+DRIVER_LIBS = $(OUTPUT_LIBS) $(INPUT_LIBS)
+
+# Test framework sources
+TEST_FRAMEWORK_SOURCES = src/test_framework.c
+TEST_FRAMEWORK_OBJECTS = $(TEST_FRAMEWORK_SOURCES:.c=.o)
+
+# Test sources
+TEST_SOURCES = src/test_main.c src/test_output_ansi.c src/test_input_ansi.c src/test_output_memory.c src/test_console_api.c src/test_input_string.c
+TEST_OBJECTS = $(TEST_SOURCES:.c=.o)
+
+# Test executable
+TEST_EXECUTABLE = test_runner
+
+.PHONY: test test-all test-ansi test-memory test-string test-clean help-test
+
+# Default test target
+test: $(TEST_EXECUTABLE)
+	./$(TEST_EXECUTABLE)
+
+# Build test executable
+$(TEST_EXECUTABLE): $(TEST_OBJECTS) $(TEST_FRAMEWORK_OBJECTS) $(LIB_OBJECTS)
+	$(CC) $(CFLAGS) -o $@ $^ $(DRIVER_LIBS)
+	@echo "Built test executable: $@ (output: $(OUTPUT_DRIVER), input: $(INPUT_DRIVER))"
+
+# Build test object files
+src/test_%.o: src/test_%.c src/test_framework.h include/ahcon.h
+	$(CC) $(CFLAGS) -Iinclude -Isrc -c $< -o $@
+
+# Build framework object files
+src/test_framework.o: src/test_framework.c src/test_framework.h
+	$(CC) $(CFLAGS) -Isrc -c $< -o $@
+
+# Build library object files for testing
+src/%.o: src/%.c include/ahcon.h
+	$(CC) $(CFLAGS) -Iinclude -c $< -o $@
+
+# Test all driver combinations
+test-all:
+	@echo "Testing all driver combinations..."
+	$(MAKE) -f Makefile.test test OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	$(MAKE) -f Makefile.test test-clean
+	$(MAKE) -f Makefile.test test OUTPUT_DRIVER=memory INPUT_DRIVER=string
+	$(MAKE) -f Makefile.test test-clean
+
+# Test specific driver combinations
+test-ansi:
+	$(MAKE) -f Makefile.test test OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+
+test-memory:
+	$(MAKE) -f Makefile.test test OUTPUT_DRIVER=memory INPUT_DRIVER=string
+
+test-string:
+	$(MAKE) -f Makefile.test $(TEST_EXECUTABLE) OUTPUT_DRIVER=ansi INPUT_DRIVER=string
+	./$(TEST_EXECUTABLE) input_string
+
+# Test specific suites
+test-output-ansi:
+	$(MAKE) -f Makefile.test $(TEST_EXECUTABLE) OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	./$(TEST_EXECUTABLE) output_ansi
+
+test-input-ansi:
+	$(MAKE) -f Makefile.test $(TEST_EXECUTABLE) OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	./$(TEST_EXECUTABLE) input_ansi
+
+test-output-memory:
+	$(MAKE) -f Makefile.test $(TEST_EXECUTABLE) OUTPUT_DRIVER=memory INPUT_DRIVER=string
+	./$(TEST_EXECUTABLE) output_memory
+
+test-console-api:
+	$(MAKE) -f Makefile.test $(TEST_EXECUTABLE) OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	./$(TEST_EXECUTABLE) console_api
+
+# Clean test artifacts
+test-clean:
+	rm -f src/test_*.o src/test_framework.o $(TEST_EXECUTABLE)
+	@echo "Cleaned test artifacts"
+
+# Show test help
+help-test:
+	@echo "ahCon Test System"
+	@echo "=================="
+	@echo ""
+	@echo "Targets:"
+	@echo "  test         - Run all tests with default drivers"
+	@echo "  test-all     - Test all driver combinations"
+	@echo "  test-ansi    - Test ANSI output + ANSI input"
+	@echo "  test-memory  - Test Memory output + String input"
+	@echo "  test-string  - Test String input driver"
+	@echo "  test-clean   - Clean test build artifacts"
+	@echo ""
+	@echo "Specific test suites:"
+	@echo "  test-output-ansi   - Test ANSI output driver"
+	@echo "  test-input-ansi    - Test ANSI input driver"
+	@echo "  test-output-memory - Test Memory output driver"
+	@echo "  test-console-api   - Test console API functions"
+	@echo ""
+	@echo "Driver combinations:"
+	@echo "  make -f Makefile.test test OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi"
+	@echo "  make -f Makefile.test test OUTPUT_DRIVER=memory INPUT_DRIVER=string"
+	@echo ""
+	@echo "Run specific test suite:"
+	@echo "  ./test_runner [suite_name]"
+	@echo "  Available suites: output_ansi, input_ansi, output_memory, console_api"

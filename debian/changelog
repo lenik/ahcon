@@ -1,0 +1,12 @@
+ahcon (1.0.0-1) unstable; urgency=medium
+
+  * Initial release of ahCon portable console API
+  * Separated output and input driver architecture
+  * Support for ANSI Terminal, NCurses, and Memory Direct Access output drivers
+  * Support for ANSI Terminal, GNU Readline, Serial Device, and String Buffer input drivers
+  * Comprehensive test suite with 41+ tests
+  * Cross-platform compatibility (Linux, macOS, Windows, embedded systems)
+  * Example programs demonstrating library usage
+  * Complete API documentation
+
+ -- ahCon Development Team <dev@example.com>  Sat, 28 Dec 2024 23:31:00 +0800

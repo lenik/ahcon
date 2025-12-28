@@ -1,0 +1,43 @@
+#!/usr/bin/make -f
+
+# Uncomment this to turn on verbose mode.
+#export DH_VERBOSE=1
+
+# Enable hardening
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+%:
+	dh $@
+
+override_dh_auto_build:
+	# Build static library with default drivers
+	$(MAKE) static OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	# Build shared library with default drivers
+	$(MAKE) shared OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+	# Build example program
+	$(MAKE) example OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+
+override_dh_auto_test:
+	# Run test suite
+	$(MAKE) test OUTPUT_DRIVER=ansi INPUT_DRIVER=ansi
+
+override_dh_auto_install:
+	# Install library files
+	install -d $(CURDIR)/debian/libahcon1/usr/lib
+	install -m 644 ahcon.so $(CURDIR)/debian/libahcon1/usr/lib/libahcon.so.1.0.0
+	ln -s libahcon.so.1.0.0 $(CURDIR)/debian/libahcon1/usr/lib/libahcon.so.1
+	ln -s libahcon.so.1 $(CURDIR)/debian/libahcon1/usr/lib/libahcon.so
+	
+	# Install development files
+	install -d $(CURDIR)/debian/libahcon-dev/usr/lib
+	install -d $(CURDIR)/debian/libahcon-dev/usr/include
+	install -m 644 ahcon.a $(CURDIR)/debian/libahcon-dev/usr/lib/libahcon.a
+	install -m 644 include/ahcon.h $(CURDIR)/debian/libahcon-dev/usr/include/
+	
+	# Install example program
+	install -d $(CURDIR)/debian/ahcon-examples/usr/bin
+	install -m 755 example $(CURDIR)/debian/ahcon-examples/usr/bin/ahcon-example
+
+override_dh_auto_clean:
+	$(MAKE) clean
+	$(MAKE) -f Makefile.test test-clean

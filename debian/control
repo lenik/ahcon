@@ -1,0 +1,47 @@
+Source: ahcon
+Section: libs
+Priority: optional
+Maintainer: ahCon Development Team <dev@example.com>
+Build-Depends: debhelper-compat (= 13),
+               gcc,
+               make,
+               libncurses5-dev,
+               libreadline-dev
+Standards-Version: 4.6.0
+Homepage: https://github.com/example/ahcon
+Vcs-Git: https://github.com/example/ahcon.git
+Vcs-Browser: https://github.com/example/ahcon
+
+Package: libahcon1
+Architecture: any
+Depends: ${shlibs:Depends}, ${misc:Depends}
+Description: Portable console API with separated output/input
+ ahCon is a portable console API that separates output (text/graphics) and
+ input (keyboard) functionality, allowing different combinations of drivers
+ for maximum flexibility. This design enables you to mix and match output
+ and input drivers based on your specific needs.
+ .
+ This package contains the shared library.
+
+Package: libahcon-dev
+Section: libdevel
+Architecture: any
+Depends: libahcon1 (= ${binary:Version}), ${misc:Depends}
+Description: Development files for ahCon portable console API
+ ahCon is a portable console API that separates output (text/graphics) and
+ input (keyboard) functionality, allowing different combinations of drivers
+ for maximum flexibility.
+ .
+ This package contains the development files (headers and static library)
+ needed to compile applications that use ahCon.
+
+Package: ahcon-examples
+Section: doc
+Architecture: any
+Depends: libahcon1 (= ${binary:Version}), ${misc:Depends}
+Description: Example programs for ahCon portable console API
+ ahCon is a portable console API that separates output (text/graphics) and
+ input (keyboard) functionality, allowing different combinations of drivers
+ for maximum flexibility.
+ .
+ This package contains example programs demonstrating the use of ahCon.
